@@ -1,0 +1,391 @@
+print("XPLOITZERO SPAMMER - Cargando...")
+print("TikTok XPLOITZERO")
+
+--==============================
+-- SERVICIOS
+--==============================
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextChatService = game:GetService("TextChatService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+--==============================
+-- INTRO JAPÓN
+--==============================
+do
+    local introGui = Instance.new("ScreenGui")
+    introGui.IgnoreGuiInset = true
+    introGui.ResetOnSpawn = false
+    introGui.Parent = PlayerGui
+
+    local text = Instance.new("TextLabel", introGui)
+    text.Size = UDim2.new(1,0,1,0)
+    text.BackgroundTransparency = 1
+    text.Text = "XPLOITZERO"
+    text.Font = Enum.Font.Arcade
+    text.TextScaled = true
+    text.TextColor3 = Color3.new(1,1,1)
+    text.TextStrokeTransparency = 0.35
+    text.TextStrokeColor3 = Color3.fromRGB(140,0,220)
+
+    local gradient = Instance.new("UIGradient", text)
+    gradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255,255,255)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(190,120,255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255,255,255))
+    }
+
+    task.spawn(function()
+        while introGui.Parent do
+            TweenService:Create(
+                gradient,
+                TweenInfo.new(2.2, Enum.EasingStyle.Linear),
+                {Rotation = gradient.Rotation + 360}
+            ):Play()
+            task.wait(2.2)
+        end
+    end)
+
+    task.wait(3)
+
+    TweenService:Create(
+        text,
+        TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
+        {TextTransparency = 1, TextStrokeTransparency = 1}
+    ):Play()
+
+    task.wait(1.3)
+    introGui:Destroy()
+end
+
+--==============================
+-- CHAT
+--==============================
+local ChatRemote
+pcall(function()
+    local ev = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+    if ev then ChatRemote = ev:FindFirstChild("SayMessageRequest") end
+end)
+
+local TextChannel
+pcall(function()
+    local ch = TextChatService:WaitForChild("TextChannels",5)
+    if ch then
+        TextChannel = ch:FindFirstChild("RBXGeneral") or ch:FindFirstChildWhichIsA("TextChannel")
+    end
+end)
+
+local function sendChat(msg)
+    if ChatRemote then
+        pcall(function() ChatRemote:FireServer(msg,"All") end)
+    elseif TextChannel then
+        pcall(function() TextChannel:SendAsync(msg) end)
+    end
+end
+
+--==============================
+-- SPAM FUNCIONES
+--==============================
+local function spamAll(plr)
+    if not plr then return end
+    local cmds = {"rocket","ragdoll","balloon","inverse","jail","tiny","morph","jumpscare"}
+    for _,cmd in ipairs(cmds) do
+        sendChat(";"..cmd.." "..plr.Name)
+        task.wait(0.06)
+    end
+end
+
+local function spamCommand(plr, cmd)
+    if not plr then return end
+    sendChat(";"..cmd.." " .. plr.Name)
+end
+
+local function spamNearestInRadius()
+    local char = LocalPlayer.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+
+    local pos = char.HumanoidRootPart.Position
+    local radius = 50
+    local closest, minDist = nil, math.huge
+
+    for _,plr in Players:GetPlayers() do
+        if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+            local d = (plr.Character.HumanoidRootPart.Position - pos).Magnitude
+            if d < minDist and d <= radius then
+                minDist = d
+                closest = plr
+            end
+        end
+    end
+
+    spamAll(closest)
+end
+
+--==============================
+-- GUI PRINCIPAL
+--==============================
+local gui = Instance.new("ScreenGui", PlayerGui)
+gui.Name = "XPLOITZERO"
+gui.ResetOnSpawn = false
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,160,0,250)
+main.Position = UDim2.new(0.5,-80,0.5,-125)
+main.BackgroundColor3 = Color3.fromRGB(20,10,40)
+main.BorderSizePixel = 0
+main.Active = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,8)
+
+local stroke = Instance.new("UIStroke", main)
+stroke.Thickness = 4
+stroke.Transparency = 0.25
+
+local rainbow = {
+    Color3.fromRGB(255,255,255),
+    Color3.fromRGB(220,180,255),
+    Color3.fromRGB(190,120,255),
+    Color3.fromRGB(160,70,230),
+    Color3.fromRGB(200,140,255),
+    Color3.fromRGB(240,220,255),
+    Color3.fromRGB(255,255,255)
+}
+
+task.spawn(function()
+    while main.Parent do
+        for _,c in ipairs(rainbow) do
+            TweenService:Create(
+                stroke,
+                TweenInfo.new(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+                {Color = c}
+            ):Play()
+            task.wait(1.4)
+        end
+    end
+end)
+
+-- Draggable
+do
+    local dragging = false
+    local dragStart
+    local startPos
+
+    local function update(input)
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+
+    main.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = main.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    main.InputChanged:Connect(function(input)
+        if dragging and (
+            input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch
+        ) then
+            update(input)
+        end
+    end)
+end
+
+local nearestBtn = Instance.new("TextButton", main)
+nearestBtn.Size = UDim2.new(0,50,0,16)
+nearestBtn.Position = UDim2.new(0,5,0,5)
+nearestBtn.Text = "nearest"
+nearestBtn.TextSize = 8
+nearestBtn.Font = Enum.Font.GothamBold
+nearestBtn.BackgroundColor3 = Color3.fromRGB(90,40,160)
+nearestBtn.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", nearestBtn)
+nearestBtn.MouseButton1Click:Connect(spamNearestInRadius)
+
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1,0,0,20)
+title.Position = UDim2.new(0,0,0,25)
+title.Text = "XPLOITZERO"
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 12
+title.TextColor3 = Color3.new(1,1,1)
+title.BackgroundColor3 = Color3.fromRGB(70,30,130)
+Instance.new("UICorner", title)
+
+-- 🟣 TikTok debajo del título, más pequeño y más cerca
+local tiktokLabel = Instance.new("TextLabel", main)
+tiktokLabel.Size = UDim2.new(1,0,0,12)
+tiktokLabel.Position = UDim2.new(0,0,0,42)
+tiktokLabel.Text = "TikTok: XPLOITZERO"
+tiktokLabel.Font = Enum.Font.Gotham
+tiktokLabel.TextSize = 8
+tiktokLabel.TextColor3 = Color3.fromRGB(220,180,255)
+tiktokLabel.BackgroundTransparency = 1
+tiktokLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+--==============================
+-- LISTA DE JUGADORES Y EMOJIS
+--==============================
+local scroll = Instance.new("ScrollingFrame", main)
+scroll.Size = UDim2.new(1,-10,1,-90)
+scroll.Position = UDim2.new(0,5,0,55)
+scroll.BackgroundTransparency = 1
+scroll.ScrollBarThickness = 2
+scroll.ScrollBarImageColor3 = Color3.fromRGB(190,120,255)
+
+local layout = Instance.new("UIListLayout", scroll)
+layout.Padding = UDim.new(0,20)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    scroll.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y + 20)
+end)
+
+local function refreshPlayers()
+    for _,c in ipairs(scroll:GetChildren()) do
+        if c:IsA("Frame") then c:Destroy() end
+    end
+
+    local char = LocalPlayer.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+    local pos = char.HumanoidRootPart.Position
+
+    local list = {}
+    for _,plr in Players:GetPlayers() do
+        if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+            local dist_cm = math.floor((plr.Character.HumanoidRootPart.Position - pos).Magnitude)
+            table.insert(list, {plr = plr, dist = dist_cm})
+        end
+    end
+
+    table.sort(list, function(a,b) return a.dist < b.dist end)
+
+    for _, data in ipairs(list) do
+        local plr = data.plr
+        local dist_cm = data.dist
+
+        local f = Instance.new("Frame", scroll)
+        f.Size = UDim2.new(1,0,0,30)
+        f.BackgroundColor3 = Color3.fromRGB(40, 20, 80)
+        f.BorderSizePixel = 0
+        Instance.new("UICorner", f).CornerRadius = UDim.new(0,5)
+
+        local glow = Instance.new("UIStroke", f)
+        glow.Thickness = 1
+        glow.Transparency = 0.6
+        glow.Color = Color3.fromRGB(190,120,255)
+
+        local avatar = Instance.new("ImageLabel", f)
+        avatar.Size = UDim2.new(0,22,0,22)
+        avatar.Position = UDim2.new(0,6,0,4)
+        avatar.BackgroundTransparency = 1
+        Instance.new("UICorner", avatar).CornerRadius = UDim.new(1,0)
+
+        task.spawn(function()
+            local img, ready = Players:GetUserThumbnailAsync(
+                plr.UserId,
+                Enum.ThumbnailType.HeadShot,
+                Enum.ThumbnailSize.Size100x100
+            )
+            if ready then avatar.Image = img end
+        end)
+
+        local name = Instance.new("TextLabel", f)
+        name.Size = UDim2.new(1, -50, 0,14)
+        name.Position = UDim2.new(0, 34, 0, 2)
+        name.BackgroundTransparency = 1
+        name.Text = plr.DisplayName or "?"
+        name.TextSize = 9
+        name.Font = Enum.Font.GothamSemibold
+        name.TextColor3 = Color3.fromRGB(220, 180, 255)
+        name.TextXAlignment = Enum.TextXAlignment.Left
+        name.TextTruncate = Enum.TextTruncate.AtEnd
+        name.ClipsDescendants = true
+
+        local info = Instance.new("TextLabel", f)
+        info.Size = UDim2.new(1, -50, 0,12)
+        info.Position = UDim2.new(0, 34, 0, 16)
+        info.BackgroundTransparency = 1
+        info.Text = dist_cm .. " cm | @" .. plr.Name
+        info.TextSize = 8
+        info.Font = Enum.Font.Gotham
+        info.TextColor3 = Color3.fromRGB(170, 130, 210)
+        info.TextXAlignment = Enum.TextXAlignment.Left
+        info.TextTruncate = Enum.TextTruncate.AtEnd
+        info.ClipsDescendants = true
+
+        local btnAll = Instance.new("TextButton", f)
+        btnAll.Size = UDim2.new(0,38,0,18)
+        btnAll.Position = UDim2.new(1,-44,0.5,-9)
+        btnAll.Text = "ALL"
+        btnAll.Font = Enum.Font.GothamBold
+        btnAll.TextSize = 8
+        btnAll.BackgroundColor3 = Color3.fromRGB(150,50,210)
+        btnAll.TextColor3 = Color3.new(1,1,1)
+        Instance.new("UICorner", btnAll).CornerRadius = UDim.new(0,4)
+
+        btnAll.MouseButton1Click:Connect(function()
+            spamAll(plr)
+        end)
+
+        -- ✅ EMOJIS de los botones
+        local buttons = {
+            {"⛓️", "jail"},
+            {"🚀", "rocket"},
+            {"🕺", "ragdoll"},
+            {"🎈", "balloon"},
+            {"🔁", "inverse"},
+            {"👁️", "nightvision"},
+            {"🐁", "tiny"},
+            {"👻", "jumpscare"},
+            {"🎭", "morph"}
+        }
+
+        for i, btnData in ipairs(buttons) do
+            local btn = Instance.new("TextButton", f)
+            btn.Size = UDim2.new(0,12,0,12)
+            btn.Position = UDim2.new(0,6 + 16*(i-1),0,32)
+            btn.Text = btnData[1]
+            btn.TextSize = 10
+            btn.Font = Enum.Font.GothamBold
+            btn.BackgroundColor3 = Color3.fromRGB(60, 30, 100)
+            btn.TextColor3 = Color3.new(1,1,1)
+            btn.BorderSizePixel = 0
+            Instance.new("UICorner", btn).CornerRadius = UDim.new(0,3)
+
+            btn.MouseButton1Click:Connect(function()
+                spamCommand(plr, btnData[2])
+            end)
+        end
+    end
+end
+
+task.spawn(function()
+    while gui.Parent do
+        refreshPlayers()
+        task.wait(2.5)
+    end
+end)
+
+task.wait(1)
+refreshPlayers()
+
+print("XPLOITZERO cargado")
+￼
